@@ -1,0 +1,42 @@
+services:
+  frontend:
+    build:
+      context: ./my-vocabularies
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8080:8080" # เปลี่ยนจาก 3000:3000 เป็น 8080:8080
+    volumes:
+      - ./my-vocabularies:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    container_name: my-vocabularies-frontend
+    restart: always
+
+  backend:
+    build:
+      context: ./my-vocabBE
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./my-vocabBE:/app
+      - /app/node_modules
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=vocap
+      - DB_PORT=3306
+    networks:
+      - app-network
+    container_name: my-vocabBE-backend
+    restart: always
+
+networks:
+  app-network:
+    driver: bridge
